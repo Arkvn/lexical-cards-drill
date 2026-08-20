@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DCDFD8" id="metatheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lexicon">
+<meta name="description" content="A two-way phrase recall drill for Russian and English interpreters.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<title>Lexicon — RU⇄EN drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:"Lora Local";
+  src:url("lora.woff") format("woff");
+  font-weight:400 700;font-style:normal;font-display:swap;
+}
+:root{
+  --paper:#DCDFD8; --card:#FBFBF8; --ink:#14181A; --muted:#6E7671;
+  --accent:#0E5148; --flag:#A03C22;
+  --rule:rgba(20,24,26,.14); --rule-strong:rgba(20,24,26,.28);
+  --press:rgba(20,24,26,.06);
+  --tex:rgba(20,24,26,.05); --tex2:rgba(20,24,26,.045); --tex3:rgba(20,24,26,.10);
+  --texture:none; --texsize:auto;
+  --face:"Old Standard TT","Lora Local",Georgia,serif;
+  --size:1;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --pad:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background-color:var(--paper);background-image:var(--texture);background-size:var(--texsize);
+  color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 8px) 0 env(safe-area-inset-bottom)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:14px var(--pad) 12px}
+.wordmark{font-family:var(--face);font-size:26px;line-height:1;letter-spacing:.01em}
+.spacer{margin-left:auto}
+.iconbtn{font-family:var(--mono);font-size:12px;letter-spacing:.1em;border:1px solid var(--rule-strong);
+  border-radius:999px;padding:7px 13px;white-space:nowrap}
+.iconbtn:active{background:var(--press)}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.section-label{padding:18px var(--pad) 8px;display:flex;align-items:baseline;gap:10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+.filterwrap{padding:4px var(--pad) 10px}
+.filterwrap input{width:100%;background:var(--card);border:1px solid var(--rule);border-radius:2px;
+  padding:11px 12px;font-size:16px}
+
+.cardrow{display:block;width:100%;text-align:left;padding:15px var(--pad);
+  border-bottom:1px solid var(--rule);background:var(--card)}
+.cardrow:first-of-type{border-top:1px solid var(--rule)}
+.cardrow:active{background:var(--press)}
+.cardrow h3{font-family:var(--face);font-size:20px;margin:0 0 3px;font-weight:400}
+.cardmeta{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.cardmeta .sep{opacity:.4;padding:0 6px}
+.cardmeta .weak{color:var(--flag)}
+.cardmeta .note{opacity:.8}
+
+.stack{padding:0 var(--pad);display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.btn{display:block;width:100%;text-align:center;padding:16px;border-radius:3px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.btn-solid{background:var(--accent);color:var(--paper)}
+.btn-solid:active{filter:brightness(.9)}
+.btn-line{border:1px solid var(--rule-strong)}
+.btn-line:active{background:var(--press)}
+.btn-flag{border:1px solid var(--flag);color:var(--flag)}
+.btn-flag:active{background:var(--press)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+.footnote{padding:26px var(--pad) 34px;font-size:13px;color:var(--muted);line-height:1.6}
+.empty{padding:50px var(--pad);text-align:center;color:var(--muted)}
+
+/* ---------- drill ---------- */
+.drillbar{display:flex;align-items:center;gap:10px;padding:12px var(--pad) 10px}
+.drillbar .title{font-family:var(--face);font-size:17px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;flex:1}
+.clock{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted);
+  border:1px solid transparent;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.clock.paused{color:var(--flag);border-color:var(--flag)}
+.segs{display:flex;gap:2px;padding:0 var(--pad) 14px}
+.seg{flex:1;height:3px;background:var(--rule)}
+.seg.done{background:var(--accent)}
+.seg.missed{background:var(--flag)}
+.seg.now{background:var(--ink)}
+
+.sheet{flex:1;margin:0 var(--pad);background:var(--card);border:1px solid var(--rule);
+  border-radius:2px;display:flex;flex-direction:column;justify-content:center;
+  padding:32px 22px;min-height:0;cursor:pointer;position:relative}
+.lang{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--muted);margin-bottom:10px}
+.phrase{font-family:var(--face);font-size:calc(clamp(27px,7.2vw,37px) * var(--size));
+  line-height:1.2;letter-spacing:.005em;margin:0;font-weight:400}
+.side-l{text-align:left}
+.side-r{text-align:right}
+
+.fold{position:relative;margin:24px 0;height:1px}
+.fold::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,var(--rule-strong) 0 4px,transparent 4px 9px)}
+.fold span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:var(--card);padding:0 12px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+.answer{opacity:0;transform:translateY(-6px);transition:opacity .22s ease,transform .22s ease}
+.answer.show{opacity:1;transform:none}
+.answer .phrase{font-size:calc(clamp(24px,6.4vw,33px) * var(--size))}
+.speak{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted);
+  border:1px solid var(--rule);border-radius:999px;padding:5px 12px;margin-top:14px}
+
+.controls{padding:14px var(--pad) calc(14px + env(safe-area-inset-bottom))}
+.hintline{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);
+  text-align:center;padding-bottom:10px;text-transform:uppercase}
+
+/* ---------- results ---------- */
+.score{padding:32px var(--pad) 6px;text-align:center}
+.score .num{font-family:var(--face);font-size:62px;line-height:1;letter-spacing:-.02em}
+.score .num sup{font-size:23px;top:-1.1em;position:relative;font-family:var(--mono);letter-spacing:0}
+.score .caption{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin-top:10px}
+.timeline{padding:14px var(--pad) 0;text-align:center}
+.timeline .big{font-family:var(--face);font-size:34px;line-height:1}
+.timeline .delta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin-top:8px;color:var(--muted)}
+.timeline .delta.up{color:var(--accent)}
+.timeline .delta.down{color:var(--flag)}
+
+.runs{display:flex;gap:0;padding:20px var(--pad) 0;justify-content:center;flex-wrap:wrap}
+.run{font-family:var(--mono);font-size:11px;color:var(--muted);padding:4px 10px;border-left:1px solid var(--rule)}
+.run:first-child{border-left:none}
+.run b{display:block;color:var(--ink);font-weight:500;font-size:12px}
+
+.reslist{margin-top:22px;border-top:1px solid var(--rule)}
+.resrow{display:flex;gap:12px;align-items:flex-start;padding:11px var(--pad);
+  border-bottom:1px solid var(--rule);background:var(--card)}
+.mark{font-family:var(--mono);font-size:13px;width:28px;flex:none;padding-top:3px}
+.mark.ok{color:var(--accent)}
+.mark.no{color:var(--flag)}
+.respair{flex:1;min-width:0}
+.respair b{font-family:var(--face);font-weight:400;font-size:calc(16px * var(--size));display:block}
+.respair i{font-family:var(--face);font-style:normal;font-size:calc(16px * var(--size));
+  color:var(--muted);display:block;text-align:right}
+
+/* ---------- editor & settings ---------- */
+.field{padding:0 var(--pad) 16px}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;background:var(--card);
+  border:1px solid var(--rule-strong);border-radius:2px;padding:12px;font-size:16px}
+.field textarea{min-height:220px;resize:vertical;font-family:var(--face);font-size:17px;line-height:1.6}
+.field .help{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+.parsed{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:0 var(--pad) 14px;color:var(--accent)}
+.parsed.bad{color:var(--flag)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--rule-strong);border-radius:999px;padding:9px 15px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.05em}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:56px;height:56px;border-radius:50%;border:1px solid var(--rule-strong);
+  position:relative;overflow:hidden}
+.swatch i{position:absolute;inset:auto 0 0 0;height:42%;display:block}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.preview{margin:0 var(--pad) 4px;background:var(--card);border:1px solid var(--rule);
+  border-radius:2px;padding:22px}
+
+.hidden{display:none !important}
+@media (prefers-reduced-motion:reduce){ .answer{transition:none} }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+"use strict";
+
+/* ============================ deck ============================ */
+const APP_VERSION = "2.2";
+/* Set to "" to hide the support link, or "tip.html" once that page is filled in. */
+const TIP_URL = "tip.html";
+const DECK_VERSION = 2;
+const DECK_RAW = [
+{id:"card-1",t:"Card 1",n:"Grid hardware · fire safety · idiom",p:[
+["Pithy comments","Дельные замечания"],
+["to deliver a homily about sth","произнести проповедь о чём-либо"],
+["nylon non-releasable cable tie","нейлоновая неразъёмная кабельная стяжка"],
+["disposable / non-reusable","одноразовый"],
+["worksheet tab","вкладка в Excel"],
+["gable roof","двускатная крыша"],
+["fire alarm control unit","пожарный приёмно-контрольный прибор"],
+["she would brook no criticism","она не потерпит критики"],
+["spacer damper","дистанционная распорка на ЛЭП"],
+["insulator string","гирлянда изоляторов"],
+["unfathomable abyss","бездонная пропасть"],
+["surge arrester","ограничитель напряжения"]]},
+
+{t:"Card 2",n:"Substations · hedging · proverb",p:[
+["on-load tap changer (OLTC)","устройство РПН / переключатель ответвлений под нагрузкой"],
+["an inveterate liar","закоренелый лжец"],
+["Strike while the iron is hot","Куй железо, пока горячо"],
+["permit to work","наряд-допуск"],
+["Would you be so kind as to sign here","Не будете ли вы так любезны расписаться здесь"],
+["expiry date / use-by date","срок годности"],
+["a moot point","спорный вопрос"],
+["short-circuit current","ток короткого замыкания"],
+["to paper over the cracks","замазывать трещины / скрывать недоработки"],
+["conductor sag","стрела провеса провода"],
+["I will take that on board","Приму это к сведению"],
+["extension lead / extension cord","удлинитель"]]},
+
+{t:"Card 3",n:"Overhead lines · diplomacy · household",p:[
+["lattice steel tower","решётчатая стальная опора"],
+["to be at loggerheads with sb","быть на ножах с кем-либо"],
+["With all due respect, I must disagree","При всём уважении, я вынужден не согласиться"],
+["water meter readings","показания счётчика воды"],
+["Do not look a gift horse in the mouth","Дарёному коню в зубы не смотрят"],
+["earthing switch","заземляющий нож / заземлитель"],
+["a ballpark figure","ориентировочная цифра / порядок величины"],
+["snagging list / punch list","дефектная ведомость"],
+["to take sth with a pinch of salt","относиться к чему-либо скептически"],
+["stepladder","стремянка"],
+["force majeure","обстоятельства непреодолимой силы"],
+["Please pass on my regards to your colleagues","Передавайте привет вашим коллегам"]]},
+
+{t:"Card 4",n:"Transformers · courtesy · idiom",p:[
+["no-load losses","потери холостого хода"],
+["a Pyrrhic victory","пиррова победа"],
+["Let me get back to you on that","Позвольте, я уточню и вернусь к вам с ответом"],
+["underfloor heating","тёплый пол"],
+["Measure twice, cut once","Семь раз отмерь, один раз отрежь"],
+["bushing / lead-in insulator","проходной изолятор"],
+["to move the goalposts","менять условия по ходу дела"],
+["as-built documentation","исполнительная документация"],
+["to be at one's wits' end","быть в полной растерянности"],
+["instalment plan","рассрочка"],
+["a searing indictment of sth","уничтожающая критика чего-либо"],
+["Allow me to propose a toast","Позвольте предложить тост"]]},
+
+{t:"Card 5",n:"Site safety · idiom · proverb",p:[
+["lockout / tagout","блокировка и вывешивание предупредительных плакатов"],
+["a slippery slope","скользкая дорожка"],
+["Let sleeping dogs lie","Не буди лихо, пока оно тихо"],
+["scaffolding","строительные леса"],
+["I am sorry to interrupt","Прошу прощения, что перебиваю"],
+["sick leave certificate","больничный лист"],
+["to cut corners","делать наспех / экономить в ущерб качеству"],
+["arc flash","электрическая дуга / дуговой разряд"],
+["damning evidence","изобличающие доказательства"],
+["spirit level","строительный уровень"],
+["a stopgap measure","временная мера / полумера"],
+["Do correct me if I am wrong","Поправьте меня, если я ошибаюсь"]]},
+
+{t:"Card 6",n:"Contracts · idiom · everyday",p:[
+["liquidated damages","заранее оценённые убытки / неустойка"],
+["a storm in a teacup","буря в стакане воды"],
+["All that glitters is not gold","Не всё то золото, что блестит"],
+["retention money","гарантийное удержание"],
+["It is a pleasure to meet you at last","Рад наконец познакомиться лично"],
+["utility bill","квитанция за коммунальные услуги"],
+["to hedge one's bets","подстраховаться"],
+["torque wrench","динамометрический ключ"],
+["an unmitigated disaster","полнейшая катастрофа"],
+["expiry of the warranty period","истечение гарантийного срока"],
+["to give short shrift to sth","не церемониться с чем-либо / отмахнуться от чего-либо"],
+["Thank you for bearing with us","Благодарю вас за терпение"]]},
+
+{t:"Card 7",n:"Relay protection · negotiation · proverb",p:[
+["relay protection and automation","релейная защита и автоматика"],
+["a foregone conclusion","предрешённый исход"],
+["Too many cooks spoil the broth","У семи нянек дитя без глазу"],
+["pick-up current / operating current","ток срабатывания"],
+["With respect, that is not quite what I said","При всём уважении, я говорил несколько иное"],
+["your change (at the till)","сдача"],
+["to be at a loose end","быть не у дел / маяться без дела"],
+["overhead transmission line","воздушная линия электропередачи"],
+["to beggar belief","не укладываться в голове"],
+["tape measure","рулетка"],
+["red tape","бюрократическая волокита"],
+["On behalf of my colleagues","От имени моих коллег"]]},
+
+{t:"Card 8",n:"Commissioning · idiom · courtesy",p:[
+["commissioning works","пусконаладочные работы"],
+["to bite the bullet","стиснуть зубы и сделать"],
+["Out of the frying pan into the fire","Из огня да в полымя"],
+["certificate of acceptance of works","акт приёмки выполненных работ"],
+["Could I trouble you for a moment?","Не затруднит ли вас уделить мне минуту?"],
+["draught from the window","сквозняк из окна"],
+["to gain traction","набирать обороты / получать поддержку"],
+["degree of ingress protection (IP rating)","степень защиты оболочки (IP)"],
+["to be spoilt for choice","глаза разбегаются от выбора"],
+["self-tapping screw","саморез"],
+["a tall order","непростая задача / трудновыполнимое требование"],
+["Please accept my apologies for the delay","Прошу прощения за задержку"]]},
+
+{t:"Card 9",n:"Cabling · idiom · household",p:[
+["cable gland","кабельный ввод / сальник"],
+["to bend over backwards","из кожи вон лезть"],
+["Do not count your chickens before they hatch","Цыплят по осени считают"],
+["cable tray","кабельный лоток"],
+["If I may","Позвольте / Если позволите"],
+["socket outlet","розетка"],
+["the elephant in the room","очевидная проблема, о которой все молчат"],
+["creepage distance","путь утечки"],
+["to take umbrage at sth","обидеться на что-либо"],
+["wall plug / dowel","дюбель"],
+["a blessing in disguise","не было бы счастья, да несчастье помогло"],
+["We look forward to hearing from you","С нетерпением ждём вашего ответа"]]},
+
+{t:"Card 10",n:"Meetings · grid · proverb",p:[
+["to table a motion","внести предложение на рассмотрение"],
+["to abstain from voting","воздержаться при голосовании"],
+["Nothing ventured, nothing gained","Волков бояться, в лес не ходить"],
+["minutes of the meeting","протокол совещания"],
+["I take your point","Принимаю ваш довод"],
+["water meter","счётчик воды"],
+["reactive power compensation","компенсация реактивной мощности"],
+["to touch base with sb","связаться с кем-либо / сверить часы"],
+["Still waters run deep","В тихом омуте черти водятся"],
+["pliers","пассатижи"],
+["to throw sb under the bus","подставить кого-либо"],
+["May I introduce my colleague","Позвольте представить моего коллегу"]]},
+{t:"Card 11",n:"Welding and QC · idiom · courtesy",p:[
+["weld seam / weld bead","сварной шов"],
+["non-destructive testing","неразрушающий контроль"],
+["A friend in need is a friend indeed","Друзья познаются в беде"],
+["dimensional tolerance","допуск на размер"],
+["I would be much obliged","Буду весьма признателен"],
+["queue / line","очередь"],
+["to jump the gun","поторопиться / забежать вперёд"],
+["radiographic inspection","радиографический контроль"],
+["Once bitten, twice shy","Обжёгшись на молоке, дуют на воду"],
+["to take out the rubbish","выносить мусор"],
+["a rubber-stamp decision","формальное решение / решение для галочки"],
+["Kindly note that","Обращаем ваше внимание, что"]]},
+
+{t:"Card 12",n:"System operation · idiom · household",p:[
+["load shedding","ограничение потребления / отключение нагрузки"],
+["to hold sway over sth","иметь влияние на что-либо / господствовать"],
+["The early bird catches the worm","Кто рано встаёт, тому Бог подаёт"],
+["system operator / dispatch centre","диспетчерская служба"],
+["Could you bear with me for a moment?","Не могли бы вы немного подождать?"],
+["washing machine drum","барабан стиральной машины"],
+["to be none the wiser","так ничего и не понять"],
+["frequency deviation","отклонение частоты"],
+["to pull out all the stops","сделать всё возможное"],
+["mortgage","ипотека"],
+["scope creep","неконтролируемое разрастание объёма работ"],
+["Please convey my condolences","Передайте, пожалуйста, мои соболезнования"]]},
+
+{t:"Card 13",n:"Civil works · proverb · courtesy",p:[
+["formwork / shuttering","опалубка"],
+["reinforcement cage","арматурный каркас"],
+["You cannot make an omelette without breaking eggs","Лес рубят, щепки летят"],
+["raft foundation","фундаментная плита"],
+["No offence intended","Не в обиду будь сказано"],
+["stretch ceiling","натяжной потолок"],
+["to grasp the nettle","взяться за трудное дело"],
+["concrete curing","уход за бетоном / выдерживание бетона"],
+["to be beside oneself with rage","быть вне себя от ярости"],
+["receipt","чек / квитанция"],
+["at the eleventh hour","в последний момент"],
+["We are much obliged for your hospitality","Мы весьма признательны за ваше гостеприимство"]]},
+
+{t:"Card 14",n:"Instrumentation · idiom · proverb",p:[
+["current transformer","трансформатор тока"],
+["power factor","коэффициент мощности"],
+["The game is not worth the candle","Овчинка выделки не стоит"],
+["instrument scale","шкала прибора"],
+["Might I make a suggestion?","Позволю себе кое-что предложить"],
+["to descale the kettle","очистить чайник от накипи"],
+["to have a bee in one's bonnet about sth","зациклиться на чём-либо"],
+["measurement uncertainty","неопределённость измерения"],
+["beyond the shadow of a doubt","вне всякого сомнения"],
+["Phillips screwdriver","крестовая отвёртка"],
+["to be economical with the truth","говорить полуправду"],
+["I am afraid I must decline","Боюсь, я вынужден отказаться"]]},
+
+{t:"Card 15",n:"High-voltage switching · negotiation · everyday",p:[
+["circuit breaker","высоковольтный выключатель"],
+["disconnector / isolator","разъединитель"],
+["Half a loaf is better than no bread","На безрыбье и рак рыба"],
+["switching operations","оперативные переключения"],
+["Let us agree to differ","Останемся каждый при своём мнении"],
+["parcel pick-up point","пункт выдачи заказов"],
+["to split the difference","сойтись на середине"],
+["gas-insulated switchgear (GIS)","элегазовое распределительное устройство"],
+["to have a lot on one's plate","быть загруженным делами"],
+["unpaid leave","отпуск за свой счёт"],
+["a sticking point","камень преткновения"],
+["Thank you for making time for us","Спасибо, что нашли для нас время"]]},
+
+{t:"Card 16",n:"Procurement · proverb · idiom",p:[
+["invitation to tender","приглашение к участию в тендере"],
+["terms of reference / technical specification","техническое задание"],
+["In for a penny, in for a pound","Взялся за гуж, не говори, что не дюж"],
+["commercial proposal / quotation","коммерческое предложение"],
+["We beg to differ","Осмелимся не согласиться"],
+["shelf life","срок хранения"],
+["to drive a hard bargain","жёстко торговаться"],
+["bill of quantities","ведомость объёмов работ"],
+["to be over a barrel","быть в безвыходном положении"],
+["warranty card","гарантийный талон"],
+["a cost-plus contract","договор с оплатой по фактическим затратам"],
+["Should you have any questions, do not hesitate to ask","Если у вас возникнут вопросы, обращайтесь без стеснения"]]},
+
+{t:"Card 17",n:"Earthing · idiom · proverb",p:[
+["earthing grid / ground grid","заземляющий контур"],
+["earth resistance","сопротивление заземления"],
+["Every cloud has a silver lining","Нет худа без добра"],
+["lightning protection","молниезащита"],
+["I appreciate your candour","Ценю вашу откровенность"],
+["fuse box / consumer unit","электрощиток"],
+["to be hoist by one's own petard","попасть в собственную ловушку"],
+["step voltage and touch voltage","напряжение шага и напряжение прикосновения"],
+["to run rings around sb","заткнуть кого-либо за пояс"],
+["to vacuum the carpet","пропылесосить ковёр"],
+["a damp squib","пшик / полный провал"],
+["Let me put it another way","Позвольте перефразировать"]]},
+
+{t:"Card 18",n:"Legal register · everyday · proverb",p:[
+["the parties hereto","стороны настоящего договора"],
+["without prejudice","без ущерба для прав"],
+["As you sow, so shall you reap","Что посеешь, то и пожнёшь"],
+["limitation period","срок исковой давности"],
+["I stand corrected","Признаю свою ошибку"],
+["residence registration","регистрация по месту жительства"],
+["to be bound by the terms of the contract","быть связанным условиями договора"],
+["due diligence","комплексная проверка / должная осмотрительность"],
+["null and void","юридически ничтожный / недействительный"],
+["insurance policy","страховой полис"],
+["to serve notice on sb","направить уведомление кому-либо"],
+["Please find attached","Во вложении направляем"]]},
+
+{t:"Card 19",n:"Rotating machines · idiom · courtesy",p:[
+["squirrel-cage induction motor","асинхронный двигатель с короткозамкнутым ротором"],
+["plain bearing / sleeve bearing","подшипник скольжения"],
+["Fight fire with fire","Клин клином вышибают"],
+["phase imbalance","перекос фаз"],
+["I would rather not commit myself at this stage","Я бы предпочёл пока воздержаться от обязательств"],
+["hairdryer","фен"],
+["to rest on one's laurels","почивать на лаврах"],
+["shaft misalignment","несоосность валов"],
+["to keep sb in the loop","держать кого-либо в курсе"],
+["ironing board","гладильная доска"],
+["a baptism of fire","боевое крещение"],
+["It was a pleasure doing business with you","Приятно было иметь с вами дело"]]},
+
+{t:"Card 20",n:"Metrology · proverb · idiom",p:[
+["calibration certificate","свидетельство о поверке"],
+["measurement error","погрешность измерения"],
+["Patience and hard work overcome everything","Терпение и труд всё перетрут"],
+["reference sample","контрольный образец"],
+["Far be it from me to criticise","Не мне судить"],
+["chopping board","разделочная доска"],
+["to split hairs","придираться к мелочам"],
+["traceability to national standards","прослеживаемость к национальным эталонам"],
+["to err on the side of caution","перестраховаться"],
+["hex key / Allen key","шестигранный ключ"],
+["a rule of thumb","эмпирическое правило"],
+["Please keep me posted","Держите меня в курсе"]]},
+{t:"Card 21",n:"HVAC · idiom · proverb",p:[
+["air handling unit","приточно-вытяжная установка"],
+["air duct","воздуховод"],
+["Curiosity killed the cat","Много будешь знать, скоро состаришься"],
+["heat pump","тепловой насос"],
+["I hesitate to say this, but","Не решаюсь этого говорить, но"],
+["radiator bleed valve","кран Маевского"],
+["to be a far cry from sth","быть весьма далёким от чего-либо"],
+["chilled water circuit","контур холодоснабжения"],
+["to carry the can for sb","отдуваться за кого-либо"],
+["window seal","уплотнитель окна"],
+["a pipe dream","несбыточная мечта"],
+["Do make yourself at home","Чувствуйте себя как дома"]]},
+
+{t:"Card 22",n:"Finance · idiom · everyday",p:[
+["cash flow statement","отчёт о движении денежных средств"],
+["working capital","оборотный капитал"],
+["Money does not grow on trees","Деньги на дороге не валяются"],
+["cashless payment","безналичный расчёт"],
+["I am not at liberty to disclose that","Я не вправе это разглашать"],
+["overpayment","переплата"],
+["to tighten one's belt","затянуть пояс потуже"],
+["accounts receivable","дебиторская задолженность"],
+["to make ends meet","сводить концы с концами"],
+["direct debit","списание по поручению / автоплатёж"],
+["the bottom line","итоговый результат / чистая прибыль"],
+["Many thanks in advance","Заранее благодарю"]]},
+
+{t:"Card 23",n:"Fire safety · proverb · courtesy",p:[
+["sprinkler system","спринклерная система пожаротушения"],
+["smoke extraction","дымоудаление"],
+["There is no smoke without fire","Нет дыма без огня"],
+["escape routes","пути эвакуации"],
+["Would you mind if I opened the window?","Вы не возражаете, если я открою окно?"],
+["smoke detector","дымовой извещатель"],
+["to nip sth in the bud","пресечь что-либо в зародыше"],
+["fire-resistance rating","предел огнестойкости"],
+["to add fuel to the fire","подливать масла в огонь"],
+["fire extinguisher","огнетушитель"],
+["a knee-jerk reaction","реакция сгоряча"],
+["We are most grateful for your assistance","Мы крайне признательны за вашу помощь"]]},
+
+{t:"Card 24",n:"Project management · idiom · proverb",p:[
+["critical path","критический путь"],
+["project milestone","веха проекта"],
+["It all looked fine on paper","Гладко было на бумаге, да забыли про овраги"],
+["network schedule","сетевой график"],
+["Let us park that for now","Давайте пока отложим этот вопрос"],
+["to-do list","список дел"],
+["to put sth on the back burner","отложить в долгий ящик"],
+["resource levelling","выравнивание загрузки ресурсов"],
+["to fall behind schedule","выбиться из графика"],
+["deadline extension","перенос срока"],
+["to bring sth forward","перенести на более ранний срок"],
+["Apologies for the short notice","Прошу прощения, что предупреждаю в последний момент"]]},
+
+{t:"Card 25",n:"Materials · idiom · everyday",p:[
+["corrosion resistance","коррозионная стойкость"],
+["coefficient of thermal expansion","коэффициент теплового расширения"],
+["A leopard cannot change its spots","Горбатого могила исправит"],
+["yield strength","предел текучести"],
+["I am inclined to agree","Пожалуй, соглашусь"],
+["cling film","пищевая плёнка"],
+["a litmus test","лакмусовая бумажка / показательная проверка"],
+["fatigue crack","усталостная трещина"],
+["to wear thin","иссякать (о терпении)"],
+["stainless steel sink","мойка из нержавеющей стали"],
+["a case in point","показательный пример"],
+["I will see what I can do","Посмотрю, что можно сделать"]]},
+
+{t:"Card 26",n:"Diplomatic register · proverb · grid",p:[
+["to express grave concern","выразить серьёзную озабоченность"],
+["joint communiqué","совместное коммюнике"],
+["A bad peace is better than a good quarrel","Худой мир лучше доброй ссоры"],
+["memorandum of understanding","меморандум о взаимопонимании"],
+["Let me be perfectly candid","Позвольте говорить совершенно откровенно"],
+["household appliances","бытовая техника"],
+["to reach a modus vivendi","выработать приемлемый для сторон порядок"],
+["interconnector capacity","пропускная способность межсистемной связи"],
+["to leave no stone unturned","испробовать все средства"],
+["hob / cooktop","варочная панель"],
+["a non-starter","заведомо провальная затея"],
+["We stand ready to assist","Мы готовы оказать содействие"]]},
+
+{t:"Card 27",n:"Testing and defects · idiom · proverb",p:[
+["hydrostatic pressure test","гидравлические испытания"],
+["works to be concealed","скрытые работы"],
+["The first pancake is always lumpy","Первый блин комом"],
+["certificate of inspection of concealed works","акт освидетельствования скрытых работ"],
+["To the best of my knowledge","Насколько мне известно"],
+["leak / seepage","протечка"],
+["to sweep sth under the carpet","замять что-либо"],
+["insulation resistance test","измерение сопротивления изоляции"],
+["to be found wanting","не выдержать проверки"],
+["mould on the wall","плесень на стене"],
+["a teething problem","болезнь роста / начальная неполадка"],
+["Rest assured that","Будьте уверены, что"]]},
+
+{t:"Card 28",n:"Logistics · idiom · courtesy",p:[
+["bill of lading","коносамент"],
+["customs clearance","таможенное оформление"],
+["Do not put all your eggs in one basket","Не клади все яйца в одну корзину"],
+["delivery lead time","срок поставки"],
+["I will chase that up for you","Я это уточню и потороплю"],
+["parcel tracking number","трек-номер отправления"],
+["to be in the pipeline","быть на подходе"],
+["oversized cargo","негабаритный груз"],
+["to jump through hoops","проходить через множество формальностей"],
+["bubble wrap","пузырчатая плёнка"],
+["a bottleneck","узкое место"],
+["Thank you for the prompt reply","Благодарю за оперативный ответ"]]},
+
+{t:"Card 29",n:"Employment · proverb · everyday",p:[
+["probation period","испытательный срок"],
+["professional development","повышение квалификации"],
+["Do not judge a book by its cover","Встречают по одёжке, провожают по уму"],
+["employment record book","трудовая книжка"],
+["I would like to raise a delicate matter","Я хотел бы затронуть деликатный вопрос"],
+["payslip","расчётный листок"],
+["to be up to speed on sth","быть в курсе чего-либо"],
+["notice period","срок предупреждения об увольнении"],
+["to go the extra mile","сделать больше, чем требуется"],
+["staff canteen","столовая для сотрудников"],
+["a poisoned chalice","отравленный подарок"],
+["I am grateful for the opportunity","Благодарен за предоставленную возможность"]]},
+
+{t:"Card 30",n:"Renewables · idiom · proverb",p:[
+["wind turbine blade","лопасть ветрогенератора"],
+["photovoltaic panel","фотоэлектрическая панель"],
+["Make hay while the sun shines","Коси коса, пока роса"],
+["energy storage system","система накопления энергии"],
+["If my memory serves me right","Если мне не изменяет память"],
+["power bank","внешний аккумулятор"],
+["to be a game changer","в корне менять положение дел"],
+["capacity factor","коэффициент использования установленной мощности"],
+["to weather the storm","переждать бурю / выстоять"],
+["socket adapter","переходник для розетки"],
+["a pipeline of projects","портфель проектов"],
+["We would welcome your feedback","Будем рады вашим замечаниям"]]},
+{t:"Card 31",n:"Automation and IT · idiom · proverb",p:[
+["human machine interface (HMI)","человеко-машинный интерфейс"],
+["polling of sensors","опрос датчиков"],
+["Garbage in, garbage out","Что заложишь, то и получишь"],
+["system failure / malfunction","сбой в работе системы"],
+["Bear with me while I share my screen","Секунду, я выведу экран"],
+["password reset link","ссылка для сброса пароля"],
+["to future-proof sth","заложить запас на будущее"],
+["redundant channel / hot standby","резервный канал / горячий резерв"],
+["to reinvent the wheel","изобретать велосипед"],
+["drop-down menu","выпадающее меню"],
+["a workaround","обходное решение"],
+["Could you speak up a little?","Не могли бы вы говорить чуть громче?"]]},
+
+{t:"Card 32",n:"Occupational health · idiom · courtesy",p:[
+["first aid kit","аптечка первой помощи"],
+["pre-shift medical examination","предсменный медицинский осмотр"],
+["Prevention is better than cure","Болезнь легче предупредить, чем лечить"],
+["concussion","сотрясение мозга"],
+["I do hope you feel better soon","Искренне желаю скорейшего выздоровления"],
+["prescription","рецепт врача"],
+["to be on the mend","идти на поправку"],
+["occupational disease","профессиональное заболевание"],
+["to soldier on","продолжать через силу"],
+["sticking plaster","пластырь"],
+["a clean bill of health","заключение о полном здоровье"],
+["Take care of yourself","Берегите себя"]]},
+
+{t:"Card 33",n:"Hydropower · proverb · idiom",p:[
+["penstock","напорный водовод"],
+["spillway","водосброс"],
+["You never miss the water till the well runs dry","Что имеем, не храним, потерявши, плачем"],
+["flood / high water","паводок"],
+["May I have your attention, please","Прошу минуту внимания"],
+["water hammer","гидравлический удар"],
+["to be out of one's depth","браться не за своё дело"],
+["silt deposition","заиление"],
+["to muddy the waters","запутать дело"],
+["tap water","водопроводная вода"],
+["a watershed moment","переломный момент"],
+["I could not agree more","Совершенно с вами согласен"]]},
+
+{t:"Card 34",n:"Railways · idiom · everyday",p:[
+["overhead contact line / catenary","контактная сеть"],
+["railway turnout / points","стрелочный перевод"],
+["Better late than never","Лучше поздно, чем никогда"],
+["traffic jams","пробки на дорогах"],
+["I am afraid we are pressed for time","Боюсь, мы ограничены во времени"],
+["season ticket","проездной билет"],
+["to be on the right track","двигаться в правильном направлении"],
+["rolling stock","подвижной состав"],
+["to go off the rails","пойти наперекосяк"],
+["level crossing","железнодорожный переезд"],
+["the last leg of the journey","последний отрезок пути"],
+["Safe travels","Счастливого пути"]]},
+
+{t:"Card 35",n:"Mining · proverb · idiom",p:[
+["overburden removal","вскрышные работы"],
+["drilling and blasting","буровзрывные работы"],
+["Rome was not built in a day","Москва не сразу строилась"],
+["mine working","горная выработка"],
+["Might I ask a favour of you?","Могу ли я обратиться к вам с просьбой?"],
+["borehole","скважина"],
+["to strike gold","напасть на золотую жилу"],
+["ore grade","содержание полезного компонента в руде"],
+["to be at rock bottom","быть на самом дне"],
+["hard hat","защитная каска"],
+["to plumb the depths of sth","дойти до самой сути чего-либо"],
+["I am much indebted to you","Я перед вами в большом долгу"]]},
+
+{t:"Card 36",n:"Conference and academia · idiom · proverb",p:[
+["keynote address","основной доклад"],
+["abstract of a paper","тезисы доклада"],
+["Practice makes perfect","Повторение мать учения"],
+["peer review","рецензирование"],
+["I will keep it brief","Постараюсь быть кратким"],
+["handout","раздаточный материал"],
+["to labour a point","разжёвывать очевидное"],
+["conflict of interest declaration","заявление о конфликте интересов"],
+["to draw a blank","так ничего и не вспомнить"],
+["lecture hall","лекционная аудитория"],
+["a seminal paper","основополагающая работа"],
+["Thank you for a most stimulating discussion","Благодарю за исключительно содержательную дискуссию"]]},
+
+{t:"Card 37",n:"Environment · idiom · courtesy",p:[
+["environmental impact assessment","оценка воздействия на окружающую среду"],
+["maximum permissible concentration","предельно допустимая концентрация"],
+["Do not foul your own nest","Не плюй в колодец, пригодится воды напиться"],
+["industrial waste","отходы производства"],
+["I would be grateful for your guidance","Буду признателен за ваши указания"],
+["waste sorting","раздельный сбор мусора"],
+["to turn a blind eye to sth","закрывать глаза на что-либо"],
+["emission limit values","нормативы предельных выбросов"],
+["to pay lip service to sth","признавать что-либо лишь на словах"],
+["reusable shopping bag","многоразовая сумка для покупок"],
+["greenwashing","зелёный камуфляж / показная экологичность"],
+["Your point is well taken","Ваше замечание принято"]]},
+
+{t:"Card 38",n:"Insurance and risk · proverb · idiom",p:[
+["insured event","страховой случай"],
+["deductible / excess","франшиза в страховании"],
+["Better safe than sorry","Бережёного Бог бережёт"],
+["loss adjustment","оценка ущерба"],
+["Correct me if I have misunderstood","Поправьте меня, если я неверно понял"],
+["no-claims discount","скидка за безаварийность"],
+["to take out insurance against sth","застраховаться от чего-либо"],
+["risk mitigation measures","меры по снижению рисков"],
+["an act of God","стихийное бедствие"],
+["car breakdown","поломка автомобиля"],
+["to be liable for damages","нести ответственность за убытки"],
+["We regret any inconvenience caused","Приносим извинения за причинённые неудобства"]]},
+
+{t:"Card 39",n:"Hospitality · idiom · proverb",p:[
+["side dish","гарнир"],
+["starter / appetiser","закуска"],
+["Hunger is the best sauce","Голод не тётка"],
+["steamed","приготовленный на пару"],
+["Help yourself, please","Угощайтесь, пожалуйста"],
+["the bill / the check","счёт в ресторане"],
+["to be full to bursting","наесться до отвала"],
+["dietary requirements","особые требования к питанию"],
+["an acquired taste","вкус, к которому надо привыкнуть"],
+["leftovers","остатки еды"],
+["to eat humble pie","признать свою неправоту"],
+["My compliments to the chef","Моё почтение повару"]]},
+
+{t:"Card 40",n:"Character · instruments · everyday",p:[
+["to be at the end of one's tether","дойти до предела терпения"],
+["a short-tempered person","вспыльчивый человек"],
+["He wears his heart on his sleeve","У него что на уме, то и на языке"],
+["unflappable / imperturbable","невозмутимый"],
+["I sympathise entirely","Я вас полностью понимаю"],
+["thermal imaging camera","тепловизор"],
+["to bear a grudge against sb","держать зло на кого-либо"],
+["ambient temperature","температура окружающей среды"],
+["to be thick-skinned","быть толстокожим"],
+["spare key","запасной ключ"],
+["a stickler for detail","педант / буквоед"],
+["Do not take it to heart","Не принимайте близко к сердцу"]]}
+];
+
+function deckCards(){
+  return DECK_RAW.map((c, ci) => ({
+    id: c.id || ("std-" + String(ci+1).padStart(3,"0")),
+    title: c.t,
+    note: c.n,
+    shuffle: false,
+    pairs: c.p.map((row, i) => ({ en: row[0], ru: row[1], first: (i % 2 === 0) ? "en" : "ru" })),
+    history: []
+  }));
+}
+
+/* ============================ storage ============================ */
+const mem = {};
+const Store = {
+  async get(key){
+    if (window.storage) { try { const r = await window.storage.get(key); if (r && r.value) return JSON.parse(r.value); } catch(e){} }
+    try { const v = localStorage.getItem(key); if (v) return JSON.parse(v); } catch(e){}
+    return mem[key] ?? null;
+  },
+  async set(key, val){
+    const s = JSON.stringify(val); mem[key] = val;
+    if (window.storage) { try { await window.storage.set(key, s); return; } catch(e){} }
+    try { localStorage.setItem(key, s); } catch(e){}
+  }
+};
+
+/* ============================ theme ============================ */
+const GROUNDS = {
+  eucalyptus:{mode:"light",label:"Eucalyptus",paper:"#DCDFD8",card:"#FBFBF8",ink:"#14181A",muted:"#6E7671",accent:"#0E5148",flag:"#A03C22"},
+  bone:      {mode:"light",label:"Bone",      paper:"#E4DFD4",card:"#FCFAF6",ink:"#1C1A16",muted:"#7A7264",accent:"#4C6151",flag:"#9B3B2E"},
+  slate:     {mode:"light",label:"Slate",     paper:"#D8DDE2",card:"#F8FAFB",ink:"#131A20",muted:"#67727C",accent:"#1F4B6B",flag:"#A34430"},
+  ash:       {mode:"light",label:"Rose ash",  paper:"#E1D9D6",card:"#FCF8F7",ink:"#1B1616",muted:"#776A68",accent:"#5B3A52",flag:"#A0402C"},
+  ink:       {mode:"dark", label:"Ink",       paper:"#14181A",card:"#1E2427",ink:"#E9EBE7",muted:"#8B948F",accent:"#7DC3AC",flag:"#E8977A"},
+  spruce:    {mode:"dark", label:"Spruce",    paper:"#0F1916",card:"#182422",ink:"#E4EBE6",muted:"#849189",accent:"#89CCAC",flag:"#E7987B"},
+  aubergine: {mode:"dark", label:"Aubergine", paper:"#171319",card:"#221C25",ink:"#ECE7ED",muted:"#948C97",accent:"#C3A0D8",flag:"#E7947F"},
+  marine:    {mode:"dark", label:"Marine",    paper:"#101720",card:"#19222D",ink:"#E5EAF0",muted:"#818E9C",accent:"#7FB3DC",flag:"#E7967C"}
+};
+const TEXTURES = {
+  none:   {label:"Plain",   css:"none", size:"auto"},
+  laid:   {label:"Laid",    css:"repeating-linear-gradient(0deg,var(--tex) 0 1px,transparent 1px 5px)", size:"auto"},
+  linen:  {label:"Linen",   css:"repeating-linear-gradient(0deg,var(--tex) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,var(--tex) 0 1px,transparent 1px 4px)", size:"auto"},
+  grid:   {label:"Draughting", css:"repeating-linear-gradient(0deg,var(--tex2) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,var(--tex2) 0 1px,transparent 1px 26px)", size:"auto"},
+  stipple:{label:"Stipple", css:"radial-gradient(var(--tex3) .9px,transparent 1px)", size:"13px 13px"}
+};
+const FACES = {
+  standard:{label:"Old Standard", stack:'"Old Standard TT","Lora Local",Georgia,serif'},
+  lora:    {label:"Lora",         stack:'"Lora Local","Lora",Georgia,serif'},
+  literata:{label:"Literata",     stack:'"Literata","Lora Local",Georgia,serif'},
+  plex:    {label:"Plex Sans",    stack:'"IBM Plex Sans",-apple-system,system-ui,sans-serif'}
+};
+const SIZES = [{label:"Compact",v:.86},{label:"Normal",v:1},{label:"Large",v:1.16},{label:"Largest",v:1.34}];
+
+let theme = { ground:"eucalyptus", texture:"laid", face:"standard", size:1 };
+
+function applyTheme(t){
+  const g = GROUNDS[t.ground] || GROUNDS.eucalyptus;
+  const dark = g.mode === "dark";
+  const r = document.documentElement.style;
+  r.setProperty("--paper", g.paper);
+  r.setProperty("--card", g.card);
+  r.setProperty("--ink", g.ink);
+  r.setProperty("--muted", g.muted);
+  r.setProperty("--accent", g.accent);
+  r.setProperty("--flag", g.flag);
+  r.setProperty("--rule", dark ? "rgba(255,255,255,.13)" : "rgba(20,24,26,.14)");
+  r.setProperty("--rule-strong", dark ? "rgba(255,255,255,.26)" : "rgba(20,24,26,.28)");
+  r.setProperty("--press", dark ? "rgba(255,255,255,.07)" : "rgba(20,24,26,.06)");
+  r.setProperty("--tex",  dark ? "rgba(255,255,255,.035)" : "rgba(20,24,26,.05)");
+  r.setProperty("--tex2", dark ? "rgba(255,255,255,.03)"  : "rgba(20,24,26,.045)");
+  r.setProperty("--tex3", dark ? "rgba(255,255,255,.07)"  : "rgba(20,24,26,.10)");
+  const tex = TEXTURES[t.texture] || TEXTURES.none;
+  r.setProperty("--texture", tex.css);
+  r.setProperty("--texsize", tex.size);
+  r.setProperty("--face", (FACES[t.face] || FACES.standard).stack);
+  r.setProperty("--size", String(t.size));
+  const mt = document.getElementById("metatheme");
+  if (mt) mt.setAttribute("content", g.paper);
+}
+
+/* ============================ state ============================ */
+let state = { view:"home", cards:[], stats:{}, session:null, editing:null, filter:"" };
+
+async function load(){
+  state.cards = (await Store.get("lexicon:cards")) || [];
+  state.stats = (await Store.get("lexicon:stats")) || {};
+  const saved = await Store.get("lexicon:theme");
+  if (saved) theme = { ...theme, ...saved };
+  applyTheme(theme);
+
+  const v = (await Store.get("lexicon:deckVersion")) || 0;
+  if (v < DECK_VERSION || !state.cards.length){
+    const have = new Set(state.cards.map(c => c.id));
+    deckCards().forEach(c => { if (!have.has(c.id)) state.cards.push(c); });
+    await saveCards();
+    await Store.set("lexicon:deckVersion", DECK_VERSION);
+  }
+}
+const saveCards = () => Store.set("lexicon:cards", state.cards);
+const saveStats = () => Store.set("lexicon:stats", state.stats);
+const saveTheme = () => Store.set("lexicon:theme", theme);
+
+const keyOf = (cardId, i) => cardId + ":" + i;
+function weakPairs(){
+  const out = [];
+  for (const k of Object.keys(state.stats)){
+    if (!(state.stats[k]?.misses > 0)) continue;
+    const cut = k.lastIndexOf(":");
+    const card = state.cards.find(c => c.id === k.slice(0,cut));
+    const idx = +k.slice(cut+1);
+    if (card && card.pairs[idx]) out.push({ pair: card.pairs[idx], cardId: card.id, idx, misses: state.stats[k].misses });
+  }
+  out.sort((a,b) => b.misses - a.misses);
+  return out;
+}
+
+/* ============================ helpers ============================ */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const sideClass = c => (c === "en" ? "side-l" : "side-r");
+const mmss = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+
+function speak(text, lang){
+  if (!window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\s*\/\s*/g, ", "));
+    u.lang = lang === "ru" ? "ru-RU" : "en-US"; u.rate = .95;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+/* ============================ render ============================ */
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const v = { home:viewHome, drill:viewDrill, results:viewResults, editor:viewEditor, settings:viewSettings }[state.view];
+  app.append(...v());
+}
+const go = view => { state.view = view; render(); window.scrollTo(0,0); };
+
+/* ============================ home ============================ */
+function viewHome(){
+  const top = el(`<header class="topbar">
+    <span class="wordmark">Lexicon</span>
+    <span class="eyebrow spacer">RU⇄EN</span>
+    <button class="iconbtn" data-set>Aa</button>
+  </header>`);
+  top.querySelector("[data-set]").onclick = () => go("settings");
+
+  const scroll = el(`<div class="scroll"></div>`);
+  const w = weakPairs();
+
+  const stack = el(`<div class="stack" style="margin-top:6px"></div>`);
+  const row1 = el(`<div class="btn-row"></div>`);
+  const rand = el(`<button class="btn btn-solid">Random card</button>`);
+  rand.onclick = () => { const list = visibleCards(); if (list.length) startSession(list[Math.floor(Math.random()*list.length)]); };
+  const weakBtn = el(`<button class="btn btn-line" ${w.length?"":"disabled"}>Weak (${w.length})</button>`);
+  weakBtn.onclick = startWeakSession;
+  row1.append(rand, weakBtn);
+  stack.append(row1);
+  scroll.append(stack);
+
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">${state.cards.length} cards</span></div>`));
+
+  const fw = el(`<div class="filterwrap"><input placeholder="Filter by name, note, or phrase" value="${esc(state.filter)}" inputmode="search"></div>`);
+  const inp = fw.querySelector("input");
+  inp.oninput = () => {
+    state.filter = inp.value;
+    const list = fw.parentElement.querySelector("[data-list]");
+    list.replaceWith(cardList());
+  };
+  scroll.append(fw, cardList());
+
+  const stack2 = el(`<div class="stack"></div>`);
+  const newBtn = el(`<button class="btn btn-line">New card</button>`);
+  newBtn.onclick = () => openEditor(null);
+  const row2 = el(`<div class="btn-row"></div>`);
+  const exp = el(`<button class="btn btn-line">Export</button>`); exp.onclick = exportJSON;
+  const imp = el(`<button class="btn btn-line">Import</button>`); imp.onclick = importJSON;
+  row2.append(exp, imp);
+  stack2.append(newBtn, row2);
+  scroll.append(stack2);
+
+  scroll.append(el(`<div class="footnote">
+    Each round runs twice: pass 1 in each pair's own direction, pass 2 with every direction flipped.
+    Say the translation aloud before revealing. The clock runs from the first phrase to the last, so
+    you can watch the same card get faster over months. Long-press a card to edit it.
+  </div>`));
+
+  return [top, scroll];
+}
+
+function visibleCards(){
+  const q = state.filter.trim().toLowerCase();
+  if (!q) return state.cards;
+  return state.cards.filter(c =>
+    (c.title + " " + (c.note||"")).toLowerCase().includes(q) ||
+    c.pairs.some(p => (p.en + " " + p.ru).toLowerCase().includes(q))
+  );
+}
+
+function cardList(){
+  const wrap = el(`<div data-list></div>`);
+  const list = visibleCards();
+  if (!list.length){ wrap.append(el(`<div class="empty">Nothing matches that.</div>`)); return wrap; }
+  list.forEach(card => {
+    const weak = card.pairs.filter((_,i) => (state.stats[keyOf(card.id,i)]?.misses||0) > 0).length;
+    const last = card.history[card.history.length-1];
+    const row = el(`<button class="cardrow">
+      <h3>${esc(card.title)}</h3>
+      <div class="cardmeta">${card.pairs.length} pairs${
+        last ? `<span class="sep">·</span>${last.score}%<span class="sep">·</span>${mmss(last.secs||0)}`
+             : `<span class="sep">·</span>never drilled`}${
+        weak ? `<span class="sep">·</span><span class="weak">${weak} weak</span>` : ``}</div>
+      ${card.note ? `<div class="cardmeta note" style="margin-top:4px">${esc(card.note)}</div>` : ``}
+    </button>`);
+    let held = false, timer = null;
+    row.onclick = () => { if (!held) startSession(card); held = false; };
+    row.oncontextmenu = e => { e.preventDefault(); held = true; openEditor(card); };
+    row.addEventListener("touchstart", () => { timer = setTimeout(() => { held = true; openEditor(card); }, 550); }, {passive:true});
+    ["touchend","touchmove","touchcancel"].forEach(ev => row.addEventListener(ev, () => clearTimeout(timer), {passive:true}));
+    wrap.append(row);
+  });
+  return wrap;
+}
+
+/* ============================ timer ============================ */
+let ticker = null;
+function startClock(){
+  stopClock();
+  ticker = setInterval(() => {
+    const s = state.session;
+    if (!s || s.paused) return;
+    s.secs = Math.round((Date.now() - s.t0 - s.lostMs) / 1000);
+    const c = document.querySelector("[data-clock]");
+    if (c) c.textContent = mmss(s.secs);
+  }, 500);
+}
+function stopClock(){ if (ticker) clearInterval(ticker); ticker = null; }
+function togglePause(){
+  const s = state.session; if (!s) return;
+  if (s.paused){ s.lostMs += Date.now() - s.pausedAt; s.paused = false; }
+  else { s.pausedAt = Date.now(); s.paused = true; }
+  render();
+}
+document.addEventListener("visibilitychange", () => {
+  const s = state.session;
+  if (!s || state.view !== "drill") return;
+  if (document.hidden && !s.paused){ s.pausedAt = Date.now(); s.paused = true; }
+});
+
+/* ============================ session ============================ */
+function newSession(title, cardId, items, ephemeral){
+  state.session = {
+    title, cardId, items, ephemeral,
+    pass:1, queue: items.map((_,i)=>i), pos:0, revealed:false,
+    firstTry:{}, results:{},
+    t0: Date.now(), lostMs:0, secs:0, paused:false, pausedAt:0
+  };
+  startClock();
+  go("drill");
+}
+function startSession(card){
+  const items = card.pairs.map((p,i) => ({ pair:p, cardId:card.id, idx:i }));
+  if (card.shuffle) items.sort(() => Math.random() - .5);
+  newSession(card.title, card.id, items, false);
+}
+function startWeakSession(){
+  const items = weakPairs().slice(0,24);
+  if (items.length) newSession("Weak items", null, items, true);
+}
+
+const curItem = () => state.session.items[state.session.queue[state.session.pos]];
+function curDirection(){
+  const s = state.session, it = curItem();
+  const first = it.pair.first || "en";
+  const promptLang = s.pass === 2 ? (first === "en" ? "ru" : "en") : first;
+  const answerLang = promptLang === "en" ? "ru" : "en";
+  return { promptLang, answerLang,
+    prompt: promptLang === "en" ? it.pair.en : it.pair.ru,
+    answer: answerLang === "en" ? it.pair.en : it.pair.ru };
+}
+
+/* ============================ drill ============================ */
+function viewDrill(){
+  const s = state.session, d = curDirection(), qi = s.queue[s.pos];
+
+  const bar = el(`<header class="drillbar">
+    <button class="iconbtn" data-back>←</button>
+    <span class="title">${esc(s.title)}</span>
+    <span class="eyebrow">P${s.pass}</span>
+    <button class="clock ${s.paused?"paused":""}" data-clock-btn><span data-clock>${mmss(s.secs)}</span>${s.paused?" ‖":""}</button>
+  </header>`);
+  bar.querySelector("[data-back]").onclick = () => {
+    if (confirm("Leave this round? Progress and time are lost.")) { stopClock(); state.session = null; go("home"); }
+  };
+  bar.querySelector("[data-clock-btn]").onclick = togglePause;
+
+  const segs = el(`<div class="segs"></div>`);
+  s.items.forEach((_, i) => {
+    let cls = "seg";
+    if (s.results[i] === "got") cls += " done";
+    else if (s.firstTry[i] === "missed") cls += " missed";
+    if (i === qi) cls += " now";
+    segs.append(el(`<div class="${cls}"></div>`));
+  });
+
+  if (s.paused){
+    const pausedSheet = el(`<div class="sheet" style="text-align:center;cursor:pointer">
+      <p class="phrase" style="text-align:center">Paused</p>
+      <div class="eyebrow" style="margin-top:14px">Tap to resume</div>
+    </div>`);
+    pausedSheet.onclick = togglePause;
+    const ctr = el(`<div class="controls"></div>`);
+    return [bar, segs, pausedSheet, ctr];
+  }
+
+  const sheet = el(`<div class="sheet" role="button" tabindex="0" aria-label="Reveal the translation">
+    <div>
+      <div class="lang ${sideClass(d.promptLang)}">${d.promptLang.toUpperCase()}</div>
+      <p class="phrase ${sideClass(d.promptLang)}">${esc(d.prompt)}</p>
+    </div>
+    <div class="fold"><span>${s.revealed ? d.answerLang.toUpperCase() : "say it, then tap"}</span></div>
+    <div class="answer ${s.revealed?"show":""}" aria-hidden="${!s.revealed}">
+      <p class="phrase ${sideClass(d.answerLang)}">${s.revealed ? esc(d.answer) : "&nbsp;"}</p>
+      <div class="${sideClass(d.answerLang)}"><button class="speak" data-speak>◂)) hear it</button></div>
+    </div>
+  </div>`);
+  sheet.onclick = e => { if (!e.target.closest("[data-speak]")) reveal(); };
+  sheet.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); reveal(); } };
+  const sp = sheet.querySelector("[data-speak]");
+  sp.onclick = () => speak(d.answer, d.answerLang);
+  if (!s.revealed) sp.style.visibility = "hidden";
+
+  const controls = el(`<div class="controls"></div>`);
+  const cleared = Object.values(s.results).filter(r => r === "got").length;
+  const left = s.queue.length - s.pos - 1;
+  controls.append(el(`<div class="hintline">${cleared} of ${s.items.length} cleared${left ? ` · ${left} in queue` : ""}</div>`));
+
+  if (!s.revealed){
+    const b = el(`<button class="btn btn-solid">Show answer</button>`);
+    b.onclick = reveal; controls.append(b);
+  } else {
+    const row = el(`<div class="btn-row"></div>`);
+    const miss = el(`<button class="btn btn-flag">Missed</button>`); miss.onclick = () => grade("missed");
+    const got  = el(`<button class="btn btn-solid">Got it</button>`); got.onclick = () => grade("got");
+    row.append(miss, got); controls.append(row);
+  }
+  return [bar, segs, sheet, controls];
+}
+
+function reveal(){ if (!state.session.revealed){ state.session.revealed = true; render(); } }
+
+function grade(verdict){
+  const s = state.session, qi = s.queue[s.pos], it = s.items[qi];
+  if (s.firstTry[qi] === undefined) s.firstTry[qi] = verdict;
+
+  if (it.cardId != null){
+    const k = keyOf(it.cardId, it.idx);
+    const rec = state.stats[k] || { misses:0, seen:0 };
+    rec.seen++;
+    if (verdict === "missed") rec.misses++; else if (rec.misses > 0) rec.misses--;
+    state.stats[k] = rec; saveStats();
+  }
+
+  if (verdict === "got") s.results[qi] = "got"; else s.queue.push(qi);
+  s.pos++; s.revealed = false;
+
+  if (s.pos >= s.queue.length){
+    if (s.pass === 1){
+      s.pass = 2; s.pass1 = { firstTry: {...s.firstTry} };
+      s.queue = s.items.map((_,i)=>i); s.pos = 0; s.firstTry = {}; s.results = {};
+      render(); return;
+    }
+    finishSession(); return;
+  }
+  render();
+}
+
+function finishSession(){
+  const s = state.session;
+  stopClock();
+  s.secs = Math.round((Date.now() - s.t0 - s.lostMs) / 1000);
+  s.pass2 = { firstTry: {...s.firstTry} };
+  const total = s.items.length * 2;
+  const hits = Object.values(s.pass1.firstTry).filter(v=>v==="got").length
+             + Object.values(s.pass2.firstTry).filter(v=>v==="got").length;
+  s.score = Math.round(hits / total * 100);
+
+  if (!s.ephemeral){
+    const card = state.cards.find(c => c.id === s.cardId);
+    if (card){
+      s.prev = card.history[card.history.length-1] || null;
+      s.best = card.history.reduce((m,h) => (h.secs && (!m || h.secs < m)) ? h.secs : m, null);
+      card.history.push({ date: new Date().toISOString().slice(0,10), score: s.score, secs: s.secs });
+      if (card.history.length > 60) card.history = card.history.slice(-60);
+      saveCards();
+    }
+  }
+  go("results");
+}
+
+/* ============================ results ============================ */
+function viewResults(){
+  const s = state.session;
+  const top = el(`<header class="topbar"><span class="wordmark">Round done</span><span class="eyebrow spacer">${esc(s.title)}</span></header>`);
+  const scroll = el(`<div class="scroll"></div>`);
+
+  scroll.append(el(`<div class="score">
+    <div class="num">${s.score}<sup>%</sup></div>
+    <div class="caption">first-attempt accuracy, both passes</div>
+  </div>`));
+
+  let delta = "", dcls = "";
+  if (s.prev && s.prev.secs){
+    const diff = s.prev.secs - s.secs;
+    if (Math.abs(diff) < 3){ delta = "same pace as last time"; }
+    else if (diff > 0){ delta = mmss(diff).replace(/^0:/,"") + "s faster than last time"; dcls = "up"; }
+    else { delta = mmss(-diff).replace(/^0:/,"") + "s slower than last time"; dcls = "down"; }
+  } else if (!s.ephemeral){ delta = "first timed run on this card"; }
+  const isBest = s.best && s.secs < s.best;
+  scroll.append(el(`<div class="timeline">
+    <div class="big">${mmss(s.secs)}</div>
+    <div class="delta ${dcls}">${esc(delta)}${isBest ? " · fastest yet" : ""}</div>
+  </div>`));
+
+  const card = state.cards.find(c => c.id === s.cardId);
+  if (card && card.history.length > 1){
+    const runs = el(`<div class="runs"></div>`);
+    card.history.slice(-5).forEach(h => runs.append(el(
+      `<div class="run"><b>${h.score}%</b>${h.secs?mmss(h.secs):"—"}<br>${h.date.slice(5)}</div>`)));
+    scroll.append(runs);
+  }
+
+  const list = el(`<div class="reslist"></div>`);
+  s.items.forEach((it, i) => {
+    const p1 = s.pass1.firstTry[i], p2 = s.pass2.firstTry[i];
+    const ok = p1 === "got" && p2 === "got";
+    list.append(el(`<div class="resrow">
+      <span class="mark ${ok?"ok":"no"}">${p1==="got"?"✓":"✗"}${p2==="got"?"✓":"✗"}</span>
+      <span class="respair"><b>${esc(it.pair.en)}</b><i>${esc(it.pair.ru)}</i></span>
+    </div>`));
+  });
+  scroll.append(list);
+
+  const stack = el(`<div class="stack"></div>`);
+  const again = el(`<button class="btn btn-line">Run it again</button>`);
+  again.onclick = () => { const c = state.cards.find(x => x.id === s.cardId); c ? startSession(c) : startWeakSession(); };
+  const done = el(`<button class="btn btn-solid">Back to cards</button>`);
+  done.onclick = () => { state.session = null; go("home"); };
+  stack.append(again, done);
+  scroll.append(stack, el(`<div class="footnote">The two marks are pass 1 and pass 2. A pair leaves the weak list once you have cleared it as many times as you missed it.</div>`));
+
+  return [top, scroll];
+}
+
+/* ============================ settings ============================ */
+function viewSettings(){
+  const top = el(`<header class="topbar">
+    <button class="iconbtn" data-back>← Cards</button>
+    <span class="eyebrow spacer">Appearance</span>
+  </header>`);
+  top.querySelector("[data-back]").onclick = () => go("home");
+
+  const scroll = el(`<div class="scroll"></div>`);
+
+  const preview = el(`<div class="preview">
+    <div class="lang side-l">EN</div>
+    <p class="phrase side-l">Pithy comments</p>
+    <div class="fold"><span>RU</span></div>
+    <p class="phrase side-r">Дельные замечания</p>
+  </div>`);
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">Preview</span></div>`), preview);
+
+  const set = (k, v) => { theme[k] = v; applyTheme(theme); saveTheme(); render(); };
+
+  // grounds
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">Light grounds</span></div>`));
+  scroll.append(swatchRow("light", set));
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">Dark grounds</span></div>`));
+  scroll.append(swatchRow("dark", set));
+
+  // texture
+  const texWrap = el(`<div class="field"><label>Texture</label><div class="chips"></div></div>`);
+  Object.entries(TEXTURES).forEach(([id, t]) => {
+    const b = el(`<button class="chip" aria-pressed="${theme.texture===id}">${t.label}</button>`);
+    b.onclick = () => set("texture", id);
+    texWrap.querySelector(".chips").append(b);
+  });
+
+  // face
+  const faceWrap = el(`<div class="field"><label>Typeface for the phrases</label><div class="chips"></div></div>`);
+  Object.entries(FACES).forEach(([id, f]) => {
+    const b = el(`<button class="chip" aria-pressed="${theme.face===id}" style="font-family:${f.stack}">${f.label}</button>`);
+    b.onclick = () => set("face", id);
+    faceWrap.querySelector(".chips").append(b);
+  });
+
+  // size
+  const sizeWrap = el(`<div class="field"><label>Text size</label><div class="chips"></div></div>`);
+  SIZES.forEach(sz => {
+    const b = el(`<button class="chip" aria-pressed="${Math.abs(theme.size-sz.v)<.01}">${sz.label}</button>`);
+    b.onclick = () => set("size", sz.v);
+    sizeWrap.querySelector(".chips").append(b);
+  });
+
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">Surface and type</span></div>`), texWrap, faceWrap, sizeWrap);
+
+  const stack = el(`<div class="stack"></div>`);
+  const reset = el(`<button class="btn btn-line">Reset appearance</button>`);
+  reset.onclick = () => { theme = { ground:"eucalyptus", texture:"laid", face:"standard", size:1 }; applyTheme(theme); saveTheme(); render(); };
+  stack.append(reset);
+  if (TIP_URL){
+    const sup = el(`<div class="stack" style="margin-top:0"><a class="btn btn-line" href="${TIP_URL}" style="text-decoration:none">Support this app</a></div>`);
+    scroll.append(sup);
+  }
+
+  const about = el(`<div class="footnote">
+    Settings are stored on this device. Old Standard is a dictionary face and sets small;
+    Lora is bundled with the app and is the only one that renders with no network at all;
+    Literata was drawn for screens; Plex Sans is the plainest of the four.
+    <br><br><span data-swline>Lexicon ${APP_VERSION}</span>
+  </div>`);
+  scroll.append(stack, about);
+
+  const swline = about.querySelector("[data-swline]");
+  const setLine = txt => { swline.textContent = txt; };
+  if (updateReady){
+    const upd = el(`<div class="stack" style="margin-top:0"><button class="btn btn-solid">Restart to update</button></div>`);
+    upd.querySelector("button").onclick = applyUpdate;
+    scroll.insertBefore(upd, about);
+    setLine(`Lexicon ${APP_VERSION} · a newer version is ready`);
+  } else if ("serviceWorker" in navigator){
+    const chk = el(`<div class="stack" style="margin-top:0"><button class="btn btn-line">Check for updates</button></div>`);
+    chk.querySelector("button").onclick = async () => {
+      setLine("Checking…");
+      try { if (swReg) await swReg.update(); } catch(e){}
+      setTimeout(() => setLine(updateReady
+        ? `A newer version is ready. Reopen this screen.`
+        : `Lexicon ${APP_VERSION} · up to date, ready offline`), 1200);
+    };
+    scroll.insertBefore(chk, about);
+    setLine(`Lexicon ${APP_VERSION} · ${navigator.serviceWorker.controller ? "ready offline" : "offline cache installing"}`);
+  }
+
+  return [top, scroll];
+}
+
+function swatchRow(mode, set){
+  const wrap = el(`<div class="field"><div class="swatches"></div></div>`);
+  Object.entries(GROUNDS).filter(([,g]) => g.mode === mode).forEach(([id, g]) => {
+    const b = el(`<button class="swatch" aria-pressed="${theme.ground===id}" title="${g.label}" aria-label="${g.label}"
+      style="background:${g.paper}"><i style="background:${g.accent}"></i></button>`);
+    b.onclick = () => set("ground", id);
+    wrap.querySelector(".swatches").append(b);
+  });
+  return wrap;
+}
+
+/* ============================ editor ============================ */
+const pairsToText = pairs => pairs.map(p => (p.first === "ru" ? "< " : "") + p.en + " — " + p.ru).join("\n");
+function parseText(text){
+  const pairs = [], errors = [];
+  text.split("\n").map(l => l.trim()).filter(Boolean).forEach((line, n) => {
+    let first = null;
+    if (/^</.test(line)){ first = "ru"; line = line.replace(/^<\s*/,""); }
+    if (/^>/.test(line)){ first = "en"; line = line.replace(/^>\s*/,""); }
+    const m = line.split(/\s+[—–|=]\s+|\t+| - /);
+    if (m.length < 2 || !m[0].trim() || !m[1].trim()){ errors.push(n+1); return; }
+    pairs.push({ en: m[0].trim(), ru: m.slice(1).join(" ").trim(), first: first || (pairs.length % 2 === 0 ? "en" : "ru") });
+  });
+  return { pairs, errors };
+}
+
+function openEditor(card){
+  state.editing = card ? { ...card, pairs: card.pairs.map(p => ({...p})) }
+                       : { id:"card-"+Date.now(), title:"", note:"", shuffle:false, pairs:[], history:[] };
+  state.editingIsNew = !card;
+  go("editor");
+}
+
+function viewEditor(){
+  const c = state.editing;
+  const top = el(`<header class="topbar">
+    <button class="iconbtn" data-back>← Cards</button>
+    <span class="eyebrow spacer">${state.editingIsNew ? "New card" : "Edit card"}</span>
+  </header>`);
+  top.querySelector("[data-back]").onclick = () => { state.editing = null; go("home"); };
+
+  const scroll = el(`<div class="scroll"></div>`);
+  scroll.append(el(`<div class="section-label"><span class="eyebrow">Details</span></div>`));
+
+  const fTitle = el(`<div class="field"><label>Card name</label><input id="f-title" value="${esc(c.title)}" placeholder="Card 51"></div>`);
+  const fNote  = el(`<div class="field"><label>Note</label><input id="f-note" value="${esc(c.note||"")}" placeholder="Substations · courtesy · proverb"></div>`);
+  const fShuffle = el(`<div class="field"><label>Order</label><select id="f-shuffle">
+    <option value="0"${c.shuffle?"":" selected"}>Keep my order</option>
+    <option value="1"${c.shuffle?" selected":""}>Shuffle every round</option></select></div>`);
+
+  const fText = el(`<div class="field">
+    <label>Pairs, one per line</label>
+    <textarea id="f-text" spellcheck="false" placeholder="spacer damper — дистанционная распорка на ЛЭП">${esc(pairsToText(c.pairs))}</textarea>
+    <div class="help">Write <b>English — Russian</b>, separated by an em dash, a pipe, or a tab.
+    Direction alternates down the list. Force a line with <b>&lt;</b> for Russian first or <b>&gt;</b> for English first.</div>
+  </div>`);
+  const parsedOut = el(`<div class="parsed"></div>`);
+  const ta = fText.querySelector("textarea");
+  const recount = () => {
+    const { pairs, errors } = parseText(ta.value);
+    parsedOut.className = "parsed" + (errors.length ? " bad" : "");
+    parsedOut.textContent = errors.length
+      ? `No separator on line ${errors.join(", ")} — use — or | between the two languages`
+      : `${pairs.length} pairs ready`;
+  };
+  ta.addEventListener("input", recount);
+  scroll.append(fTitle, fNote, fShuffle, el(`<div class="section-label"><span class="eyebrow">Content</span></div>`), fText, parsedOut);
+
+  const stack = el(`<div class="stack"></div>`);
+  const save = el(`<button class="btn btn-solid">Save card</button>`);
+  save.onclick = async () => {
+    const { pairs, errors } = parseText(ta.value);
+    if (errors.length){ recount(); return; }
+    if (!pairs.length){ parsedOut.className = "parsed bad"; parsedOut.textContent = "Add at least one pair before saving"; return; }
+    c.title = (document.getElementById("f-title").value || "Untitled card").trim();
+    c.note = document.getElementById("f-note").value.trim();
+    c.shuffle = document.getElementById("f-shuffle").value === "1";
+    c.pairs = pairs;
+    const i = state.cards.findIndex(x => x.id === c.id);
+    if (i >= 0) state.cards[i] = c; else state.cards.push(c);
+    await saveCards(); state.editing = null; go("home");
+  };
+  stack.append(save);
+
+  if (!state.editingIsNew){
+    const idx = state.cards.findIndex(x => x.id === c.id);
+    const nav = el(`<div class="btn-row"></div>`);
+    const prev = el(`<button class="btn btn-line">◂ Prev</button>`);
+    const next = el(`<button class="btn btn-line">Next ▸</button>`);
+    prev.disabled = idx <= 0; next.disabled = idx < 0 || idx >= state.cards.length - 1;
+    prev.onclick = () => openEditor(state.cards[idx-1]);
+    next.onclick = () => openEditor(state.cards[idx+1]);
+    nav.append(prev, next);
+    const del = el(`<button class="btn btn-flag">Delete this card</button>`);
+    del.onclick = async () => {
+      if (!confirm(`Delete "${c.title}"? This cannot be undone.`)) return;
+      state.cards = state.cards.filter(x => x.id !== c.id);
+      await saveCards(); state.editing = null; go("home");
+    };
+    stack.append(nav, del);
+  }
+  scroll.append(stack, el(`<div class="footnote">Deleted built-in cards come back if a later version of the app adds new ones. Export first if you have edited them heavily.</div>`));
+  recount();
+  return [top, scroll];
+}
+
+/* ============================ import / export ============================ */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({ cards: state.cards, stats: state.stats, theme }, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lexicon-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importJSON(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "application/json,.json";
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!Array.isArray(data.cards)) throw new Error("bad");
+      const byId = new Map(state.cards.map(c => [c.id, c]));
+      data.cards.forEach(c => {
+        if (byId.has(c.id)) Object.assign(byId.get(c.id), c);
+        else state.cards.push(c);
+      });
+      if (data.stats) state.stats = { ...state.stats, ...data.stats };
+      if (data.theme){ theme = { ...theme, ...data.theme }; applyTheme(theme); saveTheme(); }
+      await saveCards(); await saveStats(); render();
+    } catch(e){ alert("That file is not a Lexicon export. Nothing was changed."); }
+  };
+  inp.click();
+}
+
+/* ============================ keyboard ============================ */
+document.addEventListener("keydown", e => {
+  if (state.view !== "drill" || e.target.matches("input,textarea")) return;
+  const s = state.session;
+  if (e.key.toLowerCase() === "p"){ e.preventDefault(); togglePause(); return; }
+  if (s.paused) return;
+  if (!s.revealed && (e.key === " " || e.key === "Enter")){ e.preventDefault(); reveal(); }
+  else if (s.revealed){
+    if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " "){ e.preventDefault(); grade("got"); }
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "m"){ e.preventDefault(); grade("missed"); }
+  }
+});
+
+/* ============================ service worker ============================ */
+let swReg = null, updateReady = false;
+function applyUpdate(){ if (swReg && swReg.waiting) swReg.waiting.postMessage({ type:"SKIP_WAITING" }); }
+if ("serviceWorker" in navigator){
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return; refreshing = true; location.reload();
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      swReg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller){ updateReady = true; }
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller){
+            updateReady = true;
+            if (state.view === "settings") render();
+          }
+        });
+      });
+    }).catch(() => {});
+  });
+}
+
+load().then(render);
+</script>
+</body>
+</html>
